@@ -37,31 +37,32 @@ async function create(req, res, next) {
 }
 
 async function index(req, res, next) {
-  const whereClause = { userId: req.user.id };
-
-  if (req.query.find) {
-    whereClause.title = {
-      contains: req.query.find, // Matches %find% pattern
-      mode: "insensitive", // Case-insensitive search (ILIKE in PostgreSQL)
-    };
-  }
-  const getOrderBy = (query) => {
-    const validSortFields = [
-      "title",
-      "priority",
-      "createdAt",
-      "id",
-      "isCompleted",
-    ];
-    const sortBy = query.sortBy || "createdAt";
-    const sortDirection = query.sortDirection === "asc" ? "asc" : "desc";
-
-    if (validSortFields.includes(sortBy)) {
-      return { [sortBy]: sortDirection };
-    }
-    return { createdAt: "desc" }; // default fallback
-  };
   try {
+    const whereClause = { userId: req.user.id };
+
+    if (req.query.find) {
+      whereClause.title = {
+        contains: req.query.find, // Matches %find% pattern
+        mode: "insensitive", // Case-insensitive search (ILIKE in PostgreSQL)
+      };
+    }
+    const getOrderBy = (query) => {
+      const validSortFields = [
+        "title",
+        "priority",
+        "createdAt",
+        "id",
+        "isCompleted",
+      ];
+      const sortBy = query.sortBy || "createdAt";
+      const sortDirection = query.sortDirection === "asc" ? "asc" : "desc";
+
+      if (validSortFields.includes(sortBy)) {
+        return { [sortBy]: sortDirection };
+      }
+      return { createdAt: "desc" }; // default fallback
+    };
+
     // Parse pagination parameters
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 10;
@@ -87,6 +88,12 @@ async function index(req, res, next) {
       take: limit,
       orderBy: getOrderBy(req.query),
     });
+
+    if (tasks.length === 0) {
+      return res.status(404).json({
+        message: "No tasks found.",
+      });
+    }
 
     // Get total count for pagination metadata
     const totalTasks = await prisma.task.count({
@@ -163,11 +170,18 @@ async function update(req, res, next) {
       message: error.message,
     });
   }
+  const taskId = parseInt(req.params.id);
+
+  if (isNaN(taskId) || taskId <= 0) {
+    return res.status(404).json({
+      message: "Task not found",
+    });
+  }
 
   try {
     const task = await prisma.task.update({
       where: {
-        id: parseInt(req.params.id),
+        id: taskId,
         userId: req.user.id,
       },
       data: value,
@@ -183,7 +197,7 @@ async function update(req, res, next) {
   } catch (err) {
     if (err.code === "P2025") {
       return res.status(404).json({
-        message: "The task was not found.",
+        message: "Task not found",
       });
     }
 
@@ -192,10 +206,17 @@ async function update(req, res, next) {
 }
 
 async function deleteTask(req, res, next) {
+  const taskId = parseInt(req.params.id);
+
+  if (isNaN(taskId) || taskId <= 0) {
+    return res.status(404).json({
+      message: "Task not found",
+    });
+  }
   try {
     await prisma.task.delete({
       where: {
-        id: parseInt(req.params.id),
+        id: taskId,
         userId: req.user.id,
       },
     });
@@ -206,7 +227,7 @@ async function deleteTask(req, res, next) {
   } catch (err) {
     if (err.code === "P2025") {
       return res.status(404).json({
-        message: "The task was not found.",
+        message: "Task not found",
       });
     }
 
