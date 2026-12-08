@@ -1,4 +1,6 @@
 const express = require("express");
+const timeRouter = require("./routes/timeRoutes");
+const app = express();
 
 const userRoutes = require("./routes/userRoutes");
 const notFound = require("./middleware/not-found");
