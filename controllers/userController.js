@@ -32,7 +32,7 @@ const cookieFlags = () => {
   return {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production", // only when HTTPS is available
-    sameSite: "Strict",
+    sameSite: "None",
   };
 };
 const setJwtCookie = (req, res, user) => {

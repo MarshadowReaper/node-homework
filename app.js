@@ -3,6 +3,7 @@ const express = require("express");
 const helmet = require("helmet");
 const rateLimiter = require("express-rate-limit");
 const cookieParser = require("cookie-parser");
+const cors = require("cors");
 const { xss } = require("express-xss-sanitizer");
 const userRoutes = require("./routes/userRoutes");
 const notFound = require("./middleware/not-found");
@@ -13,6 +14,12 @@ const analyticsRoutes = require("./routes/analyticsRoutes");
 const prisma = require("./db/prisma");
 const app = express();
 app.set("trust proxy", 1);
+app.use(
+  cors({
+    origin: "https://node-essentials-front-end.onrender.com",
+    credentials: true,
+  }),
+);
 app.use(
   rateLimiter({
     windowMs: 15 * 60 * 1000,
