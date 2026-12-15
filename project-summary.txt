@@ -1,1 +1,64 @@
+Backend Render URL:
 https://node-homework-uinl.onrender.com
+
+Frontend Render URL:
+https://node-essentials-front-end.onrender.com
+
+Additional Features – Pagination, Search, Sorting, and Analytics
+
+In addition to the core task management functionality, this project includes task pagination, searching, sorting, and an analytics module.
+
+1. Task Pagination, Search, and Sorting
+
+Endpoint: GET /api/tasks
+
+Requires authentication.
+
+Available query parameters:
+- page: Page number (default: 1).
+- limit: Number of tasks per page (default: 10).
+- find: Case-insensitive search by task title.
+- sortBy: Sort by title, priority, createdAt, id, or isCompleted.
+- sortDirection: Sort ascending (asc) or descending (desc).
+
+Example:
+GET /api/tasks?page=1&limit=5&find=home&sortBy=priority&sortDirection=asc
+
+The response includes the tasks and pagination information, such as total tasks, total pages, and whether previous or next pages are available.
+
+2. Analytics Module
+
+All analytics endpoints require authentication.
+
+- GET /api/analytics/users
+
+  Returns users with task counts, up to five incomplete tasks per user, and pagination information.
+
+  Query parameters: page (default: 1), limit (default: 10).
+
+  Example:
+  GET /api/analytics/users?page=1&limit=5
+
+- GET /api/analytics/users/:id
+
+  Returns an individual user's task statistics, recent task activity, and weekly progress.
+
+  Example:
+  GET /api/analytics/users/1
+
+- GET /api/analytics/tasks/search
+
+  Searches tasks by task title or user name using case-insensitive matching.
+
+  Query parameters:
+  - q: Search term (minimum two characters).
+  - limit: Maximum number of results (default: 20).
+
+  Example:
+  GET /api/analytics/tasks/search?q=home&limit=10
+
+Testing Instructions:
+
+These endpoints can be tested using Postman after logging in. Include the authentication cookie when making requests to protected endpoints. GET requests do not require a CSRF header.
+
+The analytics module provides additional insight into user activity and task data, while pagination, search, and sorting make task retrieval more flexible.
